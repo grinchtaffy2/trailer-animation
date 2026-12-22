@@ -1,110 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<style>
-  body {
-    background-color: #121212;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-  }
+  <meta charset="UTF-8">
+  <title>Terminal Animation (16:9)</title>
+  <style>
+    body {
+      background-color: #121212;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
 
-  /* Terminal Window */
-  #terminal {
-    width: 600px;
-    height: 220px; /* Fixed height forces scrolling once full */
-    background-color: #0d1117;
-    color: #33ff00;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 16px;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    overflow-y: auto; /* Enables scrolling */
-    line-height: 1.5;
-  }
+    /* 16:9 Terminal Window */
+    #terminal {
+      width: 90vw;
+      max-width: 960px;
+      aspect-ratio: 16 / 9; /* Forces 16:9 widescreen proportions */
+      background-color: #1e1e1e;
+      color: #00ff66;
+      padding: 24px;
+      box-sizing: border-box;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      overflow-y: auto;
+      line-height: 1.5;
+      font-size: 18px;
+    }
 
-  /* Hide scrollbar for a cleaner look (optional) */
-  #terminal::-webkit-scrollbar {
-    display: none;
-  }
+    /* Blinking cursor */
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 18px;
+      background-color: #00ff66;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
 
-  /* Blinking Cursor */
-  .cursor {
-    display: inline-block;
-    width: 8px;
-    height: 16px;
-    background-color: #33ff00;
-    vertical-align: middle;
-    animation: blink 1s step-end infinite;
-  }
-
-  @keyframes blink {
-    50% { opacity: 0; }
-  }
-</style>
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
 </head>
 <body>
 
-  <div id="terminal">
-    <span id="text"></span><span class="cursor"></span>
-  </div>
+  <div id="terminal"></div>
 
-<script>
-  const terminal = document.getElementById('terminal');
-  const textElement = document.getElementById('text');
+  <script>
+    const terminal = document.getElementById('terminal');
 
-  // Add as many lines as you want here
-  const lines = [
-    "> Initializing system boot sequence...",
-    "> Loading kernel modules [OK]",
-    "> Mounting virtual file systems...",
-    "> Connecting to remote host 192.168.1.42...",
-    "> Authentication verified.",
-    "> Fetching user profile data...",
-    "> Warning: High memory usage detected on Node 4.",
-    "> Rerouting traffic to secondary cluster...",
-    "> Optimization complete.",
-    "> All systems operational. Welcome back, Admin."
-  ];
+    const lines = [
+      "> Initializing system...",
+      "> Loading core modules [OK]",
+      "> Connecting to server 192.168.1.104...",
+      "> Connection established.",
+      "> Bypassing security protocols...",
+      "> Access granted.",
+      "> Fetching user data...",
+      "> Downloading files (142 MB)...",
+      "> Compiling assets...",
+      "> Optimization complete.",
+      "> System ready. Welcome, Admin."
+    ];
 
-  let lineIndex = 0;
-  let charIndex = 0;
-  const typingSpeed = 40; // Milliseconds per character
-  const lineDelay = 500;  // Pause between lines
+    const typingSpeed = 40; // Milliseconds per character
 
-  function typeText() {
-    if (lineIndex < lines.length) {
-      const currentLine = lines[lineIndex];
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-      if (charIndex < currentLine.length) {
-        // Add the next character
-        textElement.innerHTML += currentLine.charAt(charIndex);
-        charIndex++;
-        
-        // Auto-scroll to the bottom
-        terminal.scrollTop = terminal.scrollHeight;
-        
-        setTimeout(typeText, typingSpeed);
-      } else {
-        // Line finished: add a line break, reset charIndex, move to next line
-        textElement.innerHTML += "<br>";
-        lineIndex++;
-        charIndex = 0;
-        
-        // Auto-scroll to the bottom
-        terminal.scrollTop = terminal.scrollHeight;
-        
-        setTimeout(typeText, lineDelay);
+    async function runTerminal() {
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+
+      for (let i = 0; i < lines.length; i++) {
+        const lineElement = document.createElement('div');
+        terminal.appendChild(lineElement);
+        lineElement.appendChild(cursor);
+
+        for (let char of lines[i]) {
+          cursor.insertAdjacentText('beforebegin', char);
+          terminal.scrollTop = terminal.scrollHeight;
+          await sleep(typingSpeed);
+        }
+        // Removed linePause so it immediately starts the next line
       }
     }
-  }
 
-  // Start the animation
-  typeText();
-</script>
+    runTerminal();
+  </script>
 
 </body>
 </html>
