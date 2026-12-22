@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation - Normal Dark Theme</title>
+  <title>Terminal Animation - Grinchtaffy 2 Livechat</title>
   <style>
     body {
       background-color: #121212;
@@ -30,6 +30,7 @@
       font-size: 20px;
     }
 
+    /* Hide scrollbar for cleaner screen recording */
     #terminal::-webkit-scrollbar {
       display: none;
     }
@@ -43,6 +44,7 @@
       margin-right: 10px;
     }
 
+    /* Blinking cursor */
     .cursor {
       display: inline-block;
       width: 10px;
@@ -66,40 +68,37 @@
     const terminal = document.getElementById('terminal');
     const promptPrefix = "root@grinchtaffy:~$";
 
-    // Timestamps relative to 0:00 of your video (starting at 1:59 in the song)
+    // Exact timestamps: 8s Intro -> 7s IRL Grind -> 15s Beat Drop (17 Numbered Updates)
     const timeline = [
-      // PART 1: The Hype Hook (Song 1:59 - 2:07 | Video 0:00 - 0:08)
+      // PART 1: 8 Seconds (0:00 - 0:08)
       { start: 0.0,  clear: true,  text: "IT'S BACK." },
       { start: 2.5,  clear: false, text: "REAL-TIME. UNFILTERED. LIVE." },
       { start: 5.0,  clear: false, text: "GRINCHTAFFY 2 LIVECHAT." },
 
-      // PART 2: The Dev Grind (Song 2:07 - 2:14 | Video 0:08 - 0:15)
+      // PART 2: 7 Seconds IRL Grind (0:08 - 0:15)
       { start: 8.0,  clear: true,  text: "18+ HOURS OF WORK." },
       { start: 10.0, clear: false, text: "NEW HARDWARE." },
       { start: 12.0, clear: false, text: "COMPLETE REBUILD." },
-      { start: 14.0, clear: true,  text: "HERE'S WHAT WE UPGRADED." },
+      { start: 14.0, clear: false, text: "HERE'S WHAT WE UPGRADED." },
 
-      // PART 3: Beat Drop & 17 Upgrades (Song 2:14 - 2:50 | Video 0:15 - 0:51)
-      { start: 15.00, clear: true,  text: "NEW HARDWARE" },
-      { start: 17.12, clear: false, text: "128X MORE STORAGE & NO BANDWIDTH LIMITS" },
-      { start: 19.24, clear: false, text: "NO MORE LAG" },
-      { start: 21.36, clear: false, text: "ALWAYS ON & PRIVATE" },
-      { start: 23.48, clear: false, text: "NEW LOGIN SCREEN & SETTINGS" },
-      { start: 25.60, clear: false, text: "SERVER ORGANIZATION & SEARCH" },
-      { start: 27.72, clear: false, text: "NO SERVER CAP" },
-      { start: 29.84, clear: false, text: "NEW ANNOUNCEMENTS" },
-      { start: 31.96, clear: false, text: "MESSAGE LIMITS" },
-      { start: 34.08, clear: false, text: "EMAIL VERIFICATION" },
-      { start: 36.20, clear: false, text: "BANNING TOOLS" },
-      { start: 38.32, clear: false, text: "BETTER SECURITY" },
-      { start: 40.44, clear: false, text: "OPTIMIZED CODE" },
-      { start: 42.56, clear: false, text: "SECURLY BLOCKING" },
-      { start: 44.68, clear: false, text: "PROFILE FIXES" },
-      { start: 46.80, clear: false, text: "TYPING INDICATOR FIX" },
-      { start: 48.92, clear: false, text: "WEBSITE TITLE FIX" },
-
-      // PART 4: Outro Clear (Song 2:50.5 | Video 0:51.5)
-      { start: 51.50, clear: true,  text: "" }
+      // PART 3: After 15 Seconds (0:15 - ~0:51) -> 17 Numbered Updates
+      { start: 15.00, clear: true,  text: "1. NEW HARDWARE" },
+      { start: 17.12, clear: false, text: "2. 128X MORE STORAGE & NO BANDWIDTH LIMITS" },
+      { start: 19.24, clear: false, text: "3. NO MORE LAG" },
+      { start: 21.36, clear: false, text: "4. ALWAYS ON & PRIVATE" },
+      { start: 23.48, clear: false, text: "5. NEW LOGIN SCREEN & SETTINGS" },
+      { start: 25.60, clear: false, text: "6. SERVER ORGANIZATION & SEARCH" },
+      { start: 27.72, clear: false, text: "7. NO SERVER CAP" },
+      { start: 29.84, clear: false, text: "8. NEW ANNOUNCEMENTS" },
+      { start: 31.96, clear: false, text: "9. MESSAGE LIMITS" },
+      { start: 34.08, clear: false, text: "10. EMAIL VERIFICATION" },
+      { start: 36.20, clear: false, text: "11. BANNING TOOLS" },
+      { start: 38.32, clear: false, text: "12. BETTER SECURITY" },
+      { start: 40.44, clear: false, text: "13. OPTIMIZED CODE" },
+      { start: 42.56, clear: false, text: "14. SECURLY BLOCKING" },
+      { start: 44.68, clear: false, text: "15. PROFILE FIXES" },
+      { start: 46.80, clear: false, text: "16. TYPING INDICATOR FIX" },
+      { start: 48.92, clear: false, text: "17. WEBSITE TITLE FIX" }
     ];
 
     let isRunning = false;
@@ -128,8 +127,6 @@
           terminal.innerHTML = '';
         }
 
-        if (item.text === "") continue;
-
         const lineElement = document.createElement('div');
         const prefixSpan = document.createElement('span');
         prefixSpan.className = 'prefix';
@@ -139,6 +136,7 @@
         terminal.appendChild(lineElement);
         lineElement.appendChild(cursor);
 
+        // Crisp 3-chars-per-frame terminal sweep
         for (let idx = 0; idx < item.text.length; idx += 3) {
           const chunk = item.text.slice(idx, idx + 3);
           cursor.insertAdjacentText('beforebegin', chunk);
@@ -149,8 +147,10 @@
       isRunning = false;
     }
 
+    // Ready prompt
     terminal.innerHTML = `<div><span class="prefix">${promptPrefix}</span>READY. PRESS [SPACE] TO RUN...<span class="cursor"></span></div>`;
 
+    // Press Spacebar to start
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space') {
         e.preventDefault();
