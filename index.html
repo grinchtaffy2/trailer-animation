@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation (16:9)</title>
+  <title>Terminal Animation - Grinchtaffy 2 Livechat</title>
   <style>
     body {
       background-color: #121212;
@@ -14,27 +14,27 @@
       font-family: 'Courier New', Courier, monospace;
     }
 
-    /* 16:9 Terminal Window */
+    /* 16:9 Terminal Window with sharp corners */
     #terminal {
       width: 90vw;
       max-width: 960px;
-      aspect-ratio: 16 / 9; /* Forces 16:9 widescreen proportions */
+      aspect-ratio: 16 / 9;
       background-color: #1e1e1e;
       color: #00ff66;
       padding: 24px;
       box-sizing: border-box;
-      border-radius: 0px;
+      border-radius: 0;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       overflow-y: auto;
       line-height: 1.5;
-      font-size: 18px;
+      font-size: 20px;
     }
 
     /* Blinking cursor */
     .cursor {
       display: inline-block;
       width: 10px;
-      height: 18px;
+      height: 20px;
       background-color: #00ff66;
       animation: blink 1s step-end infinite;
       vertical-align: middle;
@@ -52,25 +52,45 @@
   <script>
     const terminal = document.getElementById('terminal');
 
-    const lines = [
-      "> IT’S BACK....",
-      "> REAL-TIME. UNFILTERED. LIVE. [OK]",
-      "> Grinchtaffy2 Livechat...",
-      "> Connection established.",
-      "> Bypassing security protocols...",
-      "> Access granted.",
-      "> Fetching user data...",
-      "> Downloading files (142 MB)...",
-      "> Compiling assets...",
-      "> Optimization complete.",
-      "> 18+ HOURS OF WORK."
-      "> NEW HARDWARE."
-    "> HERE’S WHAT WE UPGRADED."
-    "> COMPLETE REBUILD."
-    "> 18+ HOURS OF WORK."
+    // Each inner array is one section. The screen clears after each section finishes!
+    const sections = [
+      // Part 1: The Hype Hook
+      [
+        "> IT'S BACK.",
+        "> REAL-TIME. UNFILTERED. LIVE.",
+        "> GRINCHTAFFY 2 LIVECHAT."
+      ],
+      // Part 2: The Dev Grind
+      [
+        "> 18+ HOURS OF WORK.",
+        "> NEW HARDWARE.",
+        "> COMPLETE REBUILD.",
+        "> HERE'S WHAT WE UPGRADED."
+      ],
+      // Part 3: The 17 Upgrades
+      [
+        "> 01. NEW HARDWARE",
+        "> 02. 128X MORE STORAGE & NO BANDWIDTH LIMITS",
+        "> 03. NO MORE LAG",
+        "> 04. ALWAYS ON & PRIVATE",
+        "> 05. NEW LOGIN SCREEN & SETTINGS",
+        "> 06. SERVER ORGANIZATION & SEARCH",
+        "> 07. NO SERVER CAP",
+        "> 08. NEW ANNOUNCEMENTS",
+        "> 09. MESSAGE LIMITS",
+        "> 10. EMAIL VERIFICATION",
+        "> 11. BANNING TOOLS",
+        "> 12. BETTER SECURITY",
+        "> 13. OPTIMIZED CODE",
+        "> 14. SECURLY BLOCKING",
+        "> 15. PROFILE FIXES",
+        "> 16. TYPING INDICATOR FIX",
+        "> 17. WEBSITE TITLE FIX"
+      ]
     ];
 
-    const typingSpeed = 40; // Milliseconds per character
+    const typingSpeed = 35;    // Milliseconds per character
+    const sectionPause = 1200; // Pause before clearing screen for the next section
 
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -78,17 +98,26 @@
       const cursor = document.createElement('span');
       cursor.className = 'cursor';
 
-      for (let i = 0; i < lines.length; i++) {
-        const lineElement = document.createElement('div');
-        terminal.appendChild(lineElement);
-        lineElement.appendChild(cursor);
+      for (let s = 0; s < sections.length; s++) {
+        // Clear the terminal at the start of every section
+        terminal.innerHTML = '';
 
-        for (let char of lines[i]) {
-          cursor.insertAdjacentText('beforebegin', char);
-          terminal.scrollTop = terminal.scrollHeight;
-          await sleep(typingSpeed);
+        for (let i = 0; i < sections[s].length; i++) {
+          const lineElement = document.createElement('div');
+          terminal.appendChild(lineElement);
+          lineElement.appendChild(cursor);
+
+          for (let char of sections[s][i]) {
+            cursor.insertAdjacentText('beforebegin', char);
+            terminal.scrollTop = terminal.scrollHeight;
+            await sleep(typingSpeed);
+          }
         }
-        // Removed linePause so it immediately starts the next line
+
+        // Wait briefly so viewers can read the last line before clearing
+        if (s < sections.length - 1) {
+          await sleep(sectionPause);
+        }
       }
     }
 
