@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation - Grinchtaffy 2 Livechat</title>
+  <title>Terminal Animation - Sweep Speed 2</title>
   <style>
     body {
       background-color: #121212;
@@ -19,7 +19,7 @@
       width: 90vw;
       max-width: 960px;
       aspect-ratio: 16 / 9;
-      background-color: #1e1e1e;
+      background-color: #1e1e1e; /* Default dark terminal */
       color: #00ff66;
       padding: 24px;
       box-sizing: border-box;
@@ -30,7 +30,13 @@
       font-size: 20px;
     }
 
-    /* Hide scrollbar for cleaner screen recording */
+    /* Active ONLY during Part 2 (0:08 - 0:15) so you can key it out over IRL clips */
+    #terminal.chroma-blue {
+      background-color: #0000FF;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.95);
+    }
+
     #terminal::-webkit-scrollbar {
       display: none;
     }
@@ -68,37 +74,36 @@
     const terminal = document.getElementById('terminal');
     const promptPrefix = "root@grinchtaffy:~$";
 
-    // Exact timestamps: 8s Intro -> 7s IRL Grind -> 15s Beat Drop (17 Numbered Updates)
     const timeline = [
-      // PART 1: 8 Seconds (0:00 - 0:08)
-      { start: 0.0,  clear: true,  text: "IT'S BACK." },
-      { start: 2.5,  clear: false, text: "REAL-TIME. UNFILTERED. LIVE." },
-      { start: 5.0,  clear: false, text: "GRINCHTAFFY 2 LIVECHAT." },
+      // PART 1: Normal Dark Terminal (0:00 - 0:08)
+      { start: 0.0,  clear: true,  blueBg: false, text: "IT'S BACK." },
+      { start: 2.5,  clear: false, blueBg: false, text: "REAL-TIME. UNFILTERED. LIVE." },
+      { start: 5.0,  clear: false, blueBg: false, text: "GRINCHTAFFY 2 LIVECHAT." },
 
-      // PART 2: 7 Seconds IRL Grind (0:08 - 0:15)
-      { start: 8.0,  clear: true,  text: "18+ HOURS OF WORK." },
-      { start: 10.0, clear: false, text: "NEW HARDWARE." },
-      { start: 12.0, clear: false, text: "COMPLETE REBUILD." },
-      { start: 14.0, clear: false, text: "HERE'S WHAT WE UPGRADED." },
+      // PART 2: Blue Chroma Key Background ONLY here (0:08 - 0:15)
+      { start: 8.0,  clear: true,  blueBg: true,  text: "18+ HOURS OF WORK." },
+      { start: 10.0, clear: false, blueBg: true,  text: "NEW HARDWARE." },
+      { start: 12.0, clear: false, blueBg: true,  text: "COMPLETE REBUILD." },
+      { start: 14.0, clear: false, blueBg: true,  text: "HERE'S WHAT WE UPGRADED." },
 
-      // PART 3: After 15 Seconds (0:15 - ~0:51) -> 17 Numbered Updates
-      { start: 15.00, clear: true,  text: "1. NEW HARDWARE" },
-      { start: 17.12, clear: false, text: "2. 128X MORE STORAGE & NO BANDWIDTH LIMITS" },
-      { start: 19.24, clear: false, text: "3. NO MORE LAG" },
-      { start: 21.36, clear: false, text: "4. ALWAYS ON & PRIVATE" },
-      { start: 23.48, clear: false, text: "5. NEW LOGIN SCREEN & SETTINGS" },
-      { start: 25.60, clear: false, text: "6. SERVER ORGANIZATION & SEARCH" },
-      { start: 27.72, clear: false, text: "7. NO SERVER CAP" },
-      { start: 29.84, clear: false, text: "8. NEW ANNOUNCEMENTS" },
-      { start: 31.96, clear: false, text: "9. MESSAGE LIMITS" },
-      { start: 34.08, clear: false, text: "10. EMAIL VERIFICATION" },
-      { start: 36.20, clear: false, text: "11. BANNING TOOLS" },
-      { start: 38.32, clear: false, text: "12. BETTER SECURITY" },
-      { start: 40.44, clear: false, text: "13. OPTIMIZED CODE" },
-      { start: 42.56, clear: false, text: "14. SECURLY BLOCKING" },
-      { start: 44.68, clear: false, text: "15. PROFILE FIXES" },
-      { start: 46.80, clear: false, text: "16. TYPING INDICATOR FIX" },
-      { start: 48.92, clear: false, text: "17. WEBSITE TITLE FIX" }
+      // PART 3: Faster cascade of 17 Numbered Updates (every 0.6s starting at 0:15)
+      { start: 15.0, clear: true,  blueBg: false, text: "1. NEW HARDWARE" },
+      { start: 15.6, clear: false, blueBg: false, text: "2. 128X MORE STORAGE & NO BANDWIDTH LIMITS" },
+      { start: 16.2, clear: false, blueBg: false, text: "3. NO MORE LAG" },
+      { start: 16.8, clear: false, blueBg: false, text: "4. ALWAYS ON & PRIVATE" },
+      { start: 17.4, clear: false, blueBg: false, text: "5. NEW LOGIN SCREEN & SETTINGS" },
+      { start: 18.0, clear: false, blueBg: false, text: "6. SERVER ORGANIZATION & SEARCH" },
+      { start: 18.6, clear: false, blueBg: false, text: "7. NO SERVER CAP" },
+      { start: 19.2, clear: false, blueBg: false, text: "8. NEW ANNOUNCEMENTS" },
+      { start: 19.8, clear: false, blueBg: false, text: "9. MESSAGE LIMITS" },
+      { start: 20.4, clear: false, blueBg: false, text: "10. EMAIL VERIFICATION" },
+      { start: 21.0, clear: false, blueBg: false, text: "11. BANNING TOOLS" },
+      { start: 21.6, clear: false, blueBg: false, text: "12. BETTER SECURITY" },
+      { start: 22.2, clear: false, blueBg: false, text: "13. OPTIMIZED CODE" },
+      { start: 22.8, clear: false, blueBg: false, text: "14. SECURLY BLOCKING" },
+      { start: 23.4, clear: false, blueBg: false, text: "15. PROFILE FIXES" },
+      { start: 24.0, clear: false, blueBg: false, text: "16. TYPING INDICATOR FIX" },
+      { start: 24.6, clear: false, blueBg: false, text: "17. WEBSITE TITLE FIX" }
     ];
 
     let isRunning = false;
@@ -109,6 +114,7 @@
       if (isRunning) return;
       isRunning = true;
       terminal.innerHTML = '';
+      terminal.classList.remove('chroma-blue');
 
       const cursor = document.createElement('span');
       cursor.className = 'cursor';
@@ -121,6 +127,12 @@
         const waitTime = targetTime - performance.now();
         if (waitTime > 0) {
           await sleep(waitTime);
+        }
+
+        if (item.blueBg) {
+          terminal.classList.add('chroma-blue');
+        } else {
+          terminal.classList.remove('chroma-blue');
         }
 
         if (item.clear) {
@@ -136,9 +148,9 @@
         terminal.appendChild(lineElement);
         lineElement.appendChild(cursor);
 
-        // Crisp 3-chars-per-frame terminal sweep
-        for (let idx = 0; idx < item.text.length; idx += 3) {
-          const chunk = item.text.slice(idx, idx + 3);
+        // Sweep speed set to 2 characters per frame
+        for (let idx = 0; idx < item.text.length; idx += 2) {
+          const chunk = item.text.slice(idx, idx + 2);
           cursor.insertAdjacentText('beforebegin', chunk);
           terminal.scrollTop = terminal.scrollHeight;
           await nextFrame();
