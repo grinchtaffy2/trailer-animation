@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation - Clean Updates</title>
+  <title>Terminal Animation - Ultra Fast stdout</title>
   <style>
     body {
       background-color: #121212;
@@ -69,22 +69,20 @@
     const promptPrefix = "root@grinchtaffy:~$";
 
     const sections = [
-      // PART 1: Blazing fast stdout burst + quick read hold
+      // PART 1: Near-instant terminal sweep + quick read hold
       {
-        charsPerTick: 4,
-        tickDelay: 5,
-        lineHold: 500,
+        charsPerFrame: 15,  // Zips across in 1-2 frames (~16ms)
+        lineHold: 450,      // Brief pause so you can read it
         lines: [
           "IT'S BACK.",
           "REAL-TIME. UNFILTERED. LIVE.",
           "GRINCHTAFFY 2 LIVECHAT."
         ]
       },
-      // PART 2: Blazing fast stdout burst + quick read hold
+      // PART 2: Near-instant terminal sweep + quick read hold
       {
-        charsPerTick: 4,
-        tickDelay: 5,
-        lineHold: 500,
+        charsPerFrame: 15,
+        lineHold: 450,
         lines: [
           "18+ HOURS OF WORK.",
           "NEW HARDWARE.",
@@ -92,11 +90,10 @@
           "HERE'S WHAT WE UPGRADED."
         ]
       },
-      // PART 3: Blazing fast burst + slower hold so viewers can read each update
+      // PART 3: Near-instant terminal sweep + slower hold for the 17 updates
       {
-        charsPerTick: 5,
-        tickDelay: 5,
-        lineHold: 1200,
+        charsPerFrame: 18,  // Zips across in 1-2 frames
+        lineHold: 1100,     // Slower pause between updates
         lines: [
           "NEW HARDWARE",
           "128X MORE STORAGE & NO BANDWIDTH LIMITS",
@@ -119,10 +116,11 @@
       }
     ];
 
-    const sectionPause = 1100;
+    const sectionPause = 1000;
     let isRunning = false;
 
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
     async function runTerminal() {
       if (isRunning) return;
@@ -149,11 +147,12 @@
 
           const text = currentSection.lines[i];
 
-          for (let idx = 0; idx < text.length; idx += currentSection.charsPerTick) {
-            const chunk = text.slice(idx, idx + currentSection.charsPerTick);
+          // Uses requestAnimationFrame (60fps/120fps) instead of setTimeout
+          for (let idx = 0; idx < text.length; idx += currentSection.charsPerFrame) {
+            const chunk = text.slice(idx, idx + currentSection.charsPerFrame);
             cursor.insertAdjacentText('beforebegin', chunk);
             terminal.scrollTop = terminal.scrollHeight;
-            await sleep(currentSection.tickDelay);
+            await nextFrame();
           }
 
           if (i < currentSection.lines.length - 1) {
