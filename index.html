@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation - Balanced Speed</title>
+  <title>Terminal Overlay - Synced to 1:59</title>
   <style>
     body {
-      background-color: #121212;
+      /* Pure Blue Chroma Key background so neon green text stays crisp in WeVideo */
+      background-color: #0000FF;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -14,23 +15,22 @@
       font-family: 'Courier New', Courier, monospace;
     }
 
-    /* 16:9 Terminal Window with sharp corners */
+    /* 16:9 Terminal Frame */
     #terminal {
       width: 90vw;
       max-width: 960px;
       aspect-ratio: 16 / 9;
-      background-color: #1e1e1e;
+      background-color: #0000FF; /* Keyed out in WeVideo to reveal Video 1 underneath */
       color: #00ff66;
-      padding: 24px;
+      padding: 32px;
       box-sizing: border-box;
-      border-radius: 0;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       overflow-y: auto;
       line-height: 1.6;
-      font-size: 20px;
+      font-size: 24px;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.8);
     }
 
-    /* Hide scrollbar for cleaner screen recording */
     #terminal::-webkit-scrollbar {
       display: none;
     }
@@ -40,19 +40,19 @@
     }
 
     .prefix {
-      color: #009944;
+      color: #00cc52;
       margin-right: 10px;
     }
 
-    /* Blinking cursor */
     .cursor {
       display: inline-block;
-      width: 10px;
-      height: 20px;
+      width: 12px;
+      height: 24px;
       background-color: #00ff66;
+      box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.95);
       animation: blink 1s step-end infinite;
       vertical-align: middle;
-      margin-left: 2px;
+      margin-left: 4px;
     }
 
     @keyframes blink {
@@ -68,57 +68,47 @@
     const terminal = document.getElementById('terminal');
     const promptPrefix = "root@grinchtaffy:~$";
 
-    const sections = [
-      // PART 1: Crisp, visible terminal sweep (~0.1s per line) + quick read hold
-      {
-        charsPerFrame: 2,   // Balanced speed: 2 chars per frame
-        lineHold: 450,
-        lines: [
-          "IT'S BACK.",
-          "REAL-TIME. UNFILTERED. LIVE.",
-          "GRINCHTAFFY 2 LIVECHAT."
-        ]
-      },
-      // PART 2: Crisp, visible terminal sweep + quick read hold
-      {
-        charsPerFrame: 2,
-        lineHold: 450,
-        lines: [
-          "18+ HOURS OF WORK.",
-          "NEW HARDWARE.",
-          "COMPLETE REBUILD.",
-          "HERE'S WHAT WE UPGRADED."
-        ]
-      },
-      // PART 3: Crisp terminal sweep + slower hold for the 17 updates
-      {
-        charsPerFrame: 2,
-        lineHold: 1100,     // Slower pause between updates
-        lines: [
-          "NEW HARDWARE",
-          "128X MORE STORAGE & NO BANDWIDTH LIMITS",
-          "NO MORE LAG",
-          "ALWAYS ON & PRIVATE",
-          "NEW LOGIN SCREEN & SETTINGS",
-          "SERVER ORGANIZATION & SEARCH",
-          "NO SERVER CAP",
-          "NEW ANNOUNCEMENTS",
-          "MESSAGE LIMITS",
-          "EMAIL VERIFICATION",
-          "BANNING TOOLS",
-          "BETTER SECURITY",
-          "OPTIMIZED CODE",
-          "SECURLY BLOCKING",
-          "PROFILE FIXES",
-          "TYPING INDICATOR FIX",
-          "WEBSITE TITLE FIX"
-        ]
-      }
+    // Timestamps relative to 0:00 of your video (which starts at 1:59 in the song!)
+    const timeline = [
+      // PART 1: The Hype Hook (Song 1:59 - 2:07 | Video 0:00 - 0:08)
+      // -> Put Solid Black on Video 1
+      { start: 0.0,  clear: true,  text: "IT'S BACK." },
+      { start: 2.5,  clear: false, text: "REAL-TIME. UNFILTERED. LIVE." },
+      { start: 5.0,  clear: false, text: "GRINCHTAFFY 2 LIVECHAT." },
+
+      // PART 2: The Dev Grind (Song 2:07 - 2:14 | Video 0:08 - 0:15)
+      // -> Put your IRL Clips on Video 1 from Video 0:08 - 0:14
+      { start: 8.0,  clear: true,  text: "18+ HOURS OF WORK." },
+      { start: 10.0, clear: false, text: "NEW HARDWARE." },
+      { start: 12.0, clear: false, text: "COMPLETE REBUILD." },
+      // -> Video 0:14 - 0:15 (Song 2:13 - 2:14): Put Solid Black on Video 1 right before the drop
+      { start: 14.0, clear: true,  text: "HERE'S WHAT WE UPGRADED." },
+
+      // PART 3: Beat Drop & 17 Upgrades (Song 2:14 - 2:50 | Video 0:15 - 0:51)
+      // -> Put Screen Recordings on Video 1 (spaced every ~2.12s on the beat)
+      { start: 15.00, clear: true,  text: "NEW HARDWARE" },
+      { start: 17.12, clear: false, text: "128X MORE STORAGE & NO BANDWIDTH LIMITS" },
+      { start: 19.24, clear: false, text: "NO MORE LAG" },
+      { start: 21.36, clear: false, text: "ALWAYS ON & PRIVATE" },
+      { start: 23.48, clear: false, text: "NEW LOGIN SCREEN & SETTINGS" },
+      { start: 25.60, clear: false, text: "SERVER ORGANIZATION & SEARCH" },
+      { start: 27.72, clear: false, text: "NO SERVER CAP" },
+      { start: 29.84, clear: false, text: "NEW ANNOUNCEMENTS" },
+      { start: 31.96, clear: false, text: "MESSAGE LIMITS" },
+      { start: 34.08, clear: false, text: "EMAIL VERIFICATION" },
+      { start: 36.20, clear: false, text: "BANNING TOOLS" },
+      { start: 38.32, clear: false, text: "BETTER SECURITY" },
+      { start: 40.44, clear: false, text: "OPTIMIZED CODE" },
+      { start: 42.56, clear: false, text: "SECURLY BLOCKING" },
+      { start: 44.68, clear: false, text: "PROFILE FIXES" },
+      { start: 46.80, clear: false, text: "TYPING INDICATOR FIX" },
+      { start: 48.92, clear: false, text: "WEBSITE TITLE FIX" },
+
+      // PART 4: Outro Clear (Song 2:50.5 | Video 0:51.5) -> Leaves screen clear for your logo
+      { start: 51.50, clear: true,  text: "" }
     ];
 
-    const sectionPause = 1000;
     let isRunning = false;
-
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
     const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
@@ -129,48 +119,44 @@
 
       const cursor = document.createElement('span');
       cursor.className = 'cursor';
+      const startTime = performance.now();
 
-      for (let s = 0; s < sections.length; s++) {
-        terminal.innerHTML = '';
-        const currentSection = sections[s];
+      for (let i = 0; i < timeline.length; i++) {
+        const item = timeline[i];
 
-        for (let i = 0; i < currentSection.lines.length; i++) {
-          const lineElement = document.createElement('div');
-          
-          const prefixSpan = document.createElement('span');
-          prefixSpan.className = 'prefix';
-          prefixSpan.textContent = promptPrefix;
-          lineElement.appendChild(prefixSpan);
-
-          terminal.appendChild(lineElement);
-          lineElement.appendChild(cursor);
-
-          const text = currentSection.lines[i];
-
-          for (let idx = 0; idx < text.length; idx += currentSection.charsPerFrame) {
-            const chunk = text.slice(idx, idx + currentSection.charsPerFrame);
-            cursor.insertAdjacentText('beforebegin', chunk);
-            terminal.scrollTop = terminal.scrollHeight;
-            await nextFrame();
-          }
-
-          if (i < currentSection.lines.length - 1) {
-            await sleep(currentSection.lineHold);
-          }
+        const targetTime = startTime + (item.start * 1000);
+        const waitTime = targetTime - performance.now();
+        if (waitTime > 0) {
+          await sleep(waitTime);
         }
 
-        if (s < sections.length - 1) {
-          await sleep(sectionPause);
+        if (item.clear) {
+          terminal.innerHTML = '';
+        }
+
+        if (item.text === "") continue;
+
+        const lineElement = document.createElement('div');
+        const prefixSpan = document.createElement('span');
+        prefixSpan.className = 'prefix';
+        prefixSpan.textContent = promptPrefix;
+        lineElement.appendChild(prefixSpan);
+
+        terminal.appendChild(lineElement);
+        lineElement.appendChild(cursor);
+
+        for (let idx = 0; idx < item.text.length; idx += 3) {
+          const chunk = item.text.slice(idx, idx + 3);
+          cursor.insertAdjacentText('beforebegin', chunk);
+          terminal.scrollTop = terminal.scrollHeight;
+          await nextFrame();
         }
       }
-
       isRunning = false;
     }
 
-    // Ready prompt
-    terminal.innerHTML = `<div><span class="prefix">${promptPrefix}</span>READY. PRESS [SPACE] TO RUN...<span class="cursor"></span></div>`;
+    terminal.innerHTML = `<div><span class="prefix">${promptPrefix}</span>READY (START AT SONG 1:59). PRESS [SPACE]...<span class="cursor"></span></div>`;
 
-    // Press Spacebar to start
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space') {
         e.preventDefault();
