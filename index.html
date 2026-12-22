@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>
+  body {
+    background-color: #121212;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  /* Terminal Window */
+  #terminal {
+    width: 600px;
+    height: 220px; /* Fixed height forces scrolling once full */
+    background-color: #0d1117;
+    color: #33ff00;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    overflow-y: auto; /* Enables scrolling */
+    line-height: 1.5;
+  }
+
+  /* Hide scrollbar for a cleaner look (optional) */
+  #terminal::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Blinking Cursor */
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background-color: #33ff00;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="terminal">
+    <span id="text"></span><span class="cursor"></span>
+  </div>
+
+<script>
+  const terminal = document.getElementById('terminal');
+  const textElement = document.getElementById('text');
+
+  // Add as many lines as you want here
+  const lines = [
+    "> Initializing system boot sequence...",
+    "> Loading kernel modules [OK]",
+    "> Mounting virtual file systems...",
+    "> Connecting to remote host 192.168.1.42...",
+    "> Authentication verified.",
+    "> Fetching user profile data...",
+    "> Warning: High memory usage detected on Node 4.",
+    "> Rerouting traffic to secondary cluster...",
+    "> Optimization complete.",
+    "> All systems operational. Welcome back, Admin."
+  ];
+
+  let lineIndex = 0;
+  let charIndex = 0;
+  const typingSpeed = 40; // Milliseconds per character
+  const lineDelay = 500;  // Pause between lines
+
+  function typeText() {
+    if (lineIndex < lines.length) {
+      const currentLine = lines[lineIndex];
+
+      if (charIndex < currentLine.length) {
+        // Add the next character
+        textElement.innerHTML += currentLine.charAt(charIndex);
+        charIndex++;
+        
+        // Auto-scroll to the bottom
+        terminal.scrollTop = terminal.scrollHeight;
+        
+        setTimeout(typeText, typingSpeed);
+      } else {
+        // Line finished: add a line break, reset charIndex, move to next line
+        textElement.innerHTML += "<br>";
+        lineIndex++;
+        charIndex = 0;
+        
+        // Auto-scroll to the bottom
+        terminal.scrollTop = terminal.scrollHeight;
+        
+        setTimeout(typeText, lineDelay);
+      }
+    }
+  }
+
+  // Start the animation
+  typeText();
+</script>
+
+</body>
+</html>
