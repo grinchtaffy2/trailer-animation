@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation - Instant Line Pop</title>
+  <title>Terminal Animation - root@grinchtaffy</title>
   <style>
     body {
       background-color: #121212;
@@ -26,7 +26,7 @@
       border-radius: 0;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       overflow-y: auto;
-      line-height: 1.5;
+      line-height: 1.6;
       font-size: 20px;
     }
 
@@ -39,6 +39,12 @@
       scrollbar-width: none;
     }
 
+    /* Dimmer color for the system prefix so the main text pops */
+    .prefix {
+      color: #009944;
+      margin-right: 10px;
+    }
+
     /* Blinking cursor */
     .cursor {
       display: inline-block;
@@ -47,6 +53,7 @@
       background-color: #00ff66;
       animation: blink 1s step-end infinite;
       vertical-align: middle;
+      margin-left: 2px;
     }
 
     @keyframes blink {
@@ -60,54 +67,57 @@
 
   <script>
     const terminal = document.getElementById('terminal');
+    const promptPrefix = "root@grinchtaffy:~$";
 
-    // Each section clears the screen before starting
     const sections = [
-      // PART 1: Fast pop-in (matches previous typing pace)
+      // PART 1: Ultra-fast stream + short hold
       {
-        delayBetweenLines: 800, // 0.8 seconds per line
+        charSpeed: 12,
+        lineHold: 450,
         lines: [
-          "> IT'S BACK.",
-          "> REAL-TIME. UNFILTERED. LIVE.",
-          "> GRINCHTAFFY 2 LIVECHAT."
+          "IT'S BACK.",
+          "REAL-TIME. UNFILTERED. LIVE.",
+          "GRINCHTAFFY 2 LIVECHAT."
         ]
       },
-      // PART 2: Fast pop-in
+      // PART 2: Ultra-fast stream + short hold
       {
-        delayBetweenLines: 800, // 0.8 seconds per line
+        charSpeed: 12,
+        lineHold: 450,
         lines: [
-          "> 18+ HOURS OF WORK.",
-          "> NEW HARDWARE.",
-          "> COMPLETE REBUILD.",
-          "> HERE'S WHAT WE UPGRADED."
+          "18+ HOURS OF WORK.",
+          "NEW HARDWARE.",
+          "COMPLETE REBUILD.",
+          "HERE'S WHAT WE UPGRADED."
         ]
       },
-      // PART 3: Slower pop-in for the 17 updates
+      // PART 3: Fast stream + slower hold so viewers can read each update
       {
-        delayBetweenLines: 1500, // 1.5 seconds per update (slower)
+        charSpeed: 18,
+        lineHold: 1100,
         lines: [
-          "> 01. NEW HARDWARE",
-          "> 02. 128X MORE STORAGE & NO BANDWIDTH LIMITS",
-          "> 03. NO MORE LAG",
-          "> 04. ALWAYS ON & PRIVATE",
-          "> 05. NEW LOGIN SCREEN & SETTINGS",
-          "> 06. SERVER ORGANIZATION & SEARCH",
-          "> 07. NO SERVER CAP",
-          "> 08. NEW ANNOUNCEMENTS",
-          "> 09. MESSAGE LIMITS",
-          "> 10. EMAIL VERIFICATION",
-          "> 11. BANNING TOOLS",
-          "> 12. BETTER SECURITY",
-          "> 13. OPTIMIZED CODE",
-          "> 14. SECURLY BLOCKING",
-          "> 15. PROFILE FIXES",
-          "> 16. TYPING INDICATOR FIX",
-          "> 17. WEBSITE TITLE FIX"
+          "01. NEW HARDWARE",
+          "02. 128X MORE STORAGE & NO BANDWIDTH LIMITS",
+          "03. NO MORE LAG",
+          "04. ALWAYS ON & PRIVATE",
+          "05. NEW LOGIN SCREEN & SETTINGS",
+          "06. SERVER ORGANIZATION & SEARCH",
+          "07. NO SERVER CAP",
+          "08. NEW ANNOUNCEMENTS",
+          "09. MESSAGE LIMITS",
+          "10. EMAIL VERIFICATION",
+          "11. BANNING TOOLS",
+          "12. BETTER SECURITY",
+          "13. OPTIMIZED CODE",
+          "14. SECURLY BLOCKING",
+          "15. PROFILE FIXES",
+          "16. TYPING INDICATOR FIX",
+          "17. WEBSITE TITLE FIX"
         ]
       }
     ];
 
-    const sectionPause = 1200; // Pause before wiping the screen for the next part
+    const sectionPause = 1100;
     let isRunning = false;
 
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -121,28 +131,31 @@
       cursor.className = 'cursor';
 
       for (let s = 0; s < sections.length; s++) {
-        // Clear screen at the start of every section
         terminal.innerHTML = '';
         const currentSection = sections[s];
 
         for (let i = 0; i < currentSection.lines.length; i++) {
           const lineElement = document.createElement('div');
-          lineElement.textContent = currentSection.lines[i];
-          terminal.appendChild(lineElement);
           
-          // Move cursor to the end of the newly appeared line
+          const prefixSpan = document.createElement('span');
+          prefixSpan.className = 'prefix';
+          prefixSpan.textContent = promptPrefix;
+          lineElement.appendChild(prefixSpan);
+
+          terminal.appendChild(lineElement);
           lineElement.appendChild(cursor);
 
-          // Auto-scroll to bottom as lines fill up
-          terminal.scrollTop = terminal.scrollHeight;
+          for (let char of currentSection.lines[i]) {
+            cursor.insertAdjacentText('beforebegin', char);
+            terminal.scrollTop = terminal.scrollHeight;
+            await sleep(currentSection.charSpeed);
+          }
 
-          // Wait before popping in the next line
           if (i < currentSection.lines.length - 1) {
-            await sleep(currentSection.delayBetweenLines);
+            await sleep(currentSection.lineHold);
           }
         }
 
-        // Hold on the last line briefly before wiping to the next section
         if (s < sections.length - 1) {
           await sleep(sectionPause);
         }
@@ -151,8 +164,8 @@
       isRunning = false;
     }
 
-    // Ready screen
-    terminal.innerHTML = '<div>> READY. PRESS [SPACE] TO START...<span class="cursor"></span></div>';
+    // Ready prompt
+    terminal.innerHTML = `<div><span class="prefix">${promptPrefix}</span>READY. PRESS [SPACE] TO RUN...<span class="cursor"></span></div>`;
 
     // Press Spacebar to start
     window.addEventListener('keydown', (e) => {
