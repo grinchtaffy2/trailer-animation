@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation - Ultra Fast stdout</title>
+  <title>Terminal Animation - Balanced Speed</title>
   <style>
     body {
       background-color: #121212;
@@ -69,19 +69,19 @@
     const promptPrefix = "root@grinchtaffy:~$";
 
     const sections = [
-      // PART 1: Near-instant terminal sweep + quick read hold
+      // PART 1: Crisp, visible terminal sweep (~0.1s per line) + quick read hold
       {
-        charsPerFrame: 15,  // Zips across in 1-2 frames (~16ms)
-        lineHold: 450,      // Brief pause so you can read it
+        charsPerFrame: 3,   // Balanced speed: 3 chars per frame
+        lineHold: 450,
         lines: [
           "IT'S BACK.",
           "REAL-TIME. UNFILTERED. LIVE.",
           "GRINCHTAFFY 2 LIVECHAT."
         ]
       },
-      // PART 2: Near-instant terminal sweep + quick read hold
+      // PART 2: Crisp, visible terminal sweep + quick read hold
       {
-        charsPerFrame: 15,
+        charsPerFrame: 3,
         lineHold: 450,
         lines: [
           "18+ HOURS OF WORK.",
@@ -90,9 +90,9 @@
           "HERE'S WHAT WE UPGRADED."
         ]
       },
-      // PART 3: Near-instant terminal sweep + slower hold for the 17 updates
+      // PART 3: Crisp terminal sweep + slower hold for the 17 updates
       {
-        charsPerFrame: 18,  // Zips across in 1-2 frames
+        charsPerFrame: 3,
         lineHold: 1100,     // Slower pause between updates
         lines: [
           "NEW HARDWARE",
@@ -147,7 +147,6 @@
 
           const text = currentSection.lines[i];
 
-          // Uses requestAnimationFrame (60fps/120fps) instead of setTimeout
           for (let idx = 0; idx < text.length; idx += currentSection.charsPerFrame) {
             const chunk = text.slice(idx, idx + currentSection.charsPerFrame);
             cursor.insertAdjacentText('beforebegin', chunk);
