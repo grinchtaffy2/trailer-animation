@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation - root@grinchtaffy</title>
+  <title>Terminal Animation - Clean Updates</title>
   <style>
     body {
       background-color: #121212;
@@ -39,7 +39,6 @@
       scrollbar-width: none;
     }
 
-    /* Dimmer color for the system prefix so the main text pops */
     .prefix {
       color: #009944;
       margin-right: 10px;
@@ -70,20 +69,22 @@
     const promptPrefix = "root@grinchtaffy:~$";
 
     const sections = [
-      // PART 1: Ultra-fast stream + short hold
+      // PART 1: Blazing fast stdout burst + quick read hold
       {
-        charSpeed: 12,
-        lineHold: 450,
+        charsPerTick: 4,
+        tickDelay: 5,
+        lineHold: 500,
         lines: [
           "IT'S BACK.",
           "REAL-TIME. UNFILTERED. LIVE.",
           "GRINCHTAFFY 2 LIVECHAT."
         ]
       },
-      // PART 2: Ultra-fast stream + short hold
+      // PART 2: Blazing fast stdout burst + quick read hold
       {
-        charSpeed: 12,
-        lineHold: 450,
+        charsPerTick: 4,
+        tickDelay: 5,
+        lineHold: 500,
         lines: [
           "18+ HOURS OF WORK.",
           "NEW HARDWARE.",
@@ -91,28 +92,29 @@
           "HERE'S WHAT WE UPGRADED."
         ]
       },
-      // PART 3: Fast stream + slower hold so viewers can read each update
+      // PART 3: Blazing fast burst + slower hold so viewers can read each update
       {
-        charSpeed: 18,
-        lineHold: 1100,
+        charsPerTick: 5,
+        tickDelay: 5,
+        lineHold: 1200,
         lines: [
-          "01. NEW HARDWARE",
-          "02. 128X MORE STORAGE & NO BANDWIDTH LIMITS",
-          "03. NO MORE LAG",
-          "04. ALWAYS ON & PRIVATE",
-          "05. NEW LOGIN SCREEN & SETTINGS",
-          "06. SERVER ORGANIZATION & SEARCH",
-          "07. NO SERVER CAP",
-          "08. NEW ANNOUNCEMENTS",
-          "09. MESSAGE LIMITS",
-          "10. EMAIL VERIFICATION",
-          "11. BANNING TOOLS",
-          "12. BETTER SECURITY",
-          "13. OPTIMIZED CODE",
-          "14. SECURLY BLOCKING",
-          "15. PROFILE FIXES",
-          "16. TYPING INDICATOR FIX",
-          "17. WEBSITE TITLE FIX"
+          "NEW HARDWARE",
+          "128X MORE STORAGE & NO BANDWIDTH LIMITS",
+          "NO MORE LAG",
+          "ALWAYS ON & PRIVATE",
+          "NEW LOGIN SCREEN & SETTINGS",
+          "SERVER ORGANIZATION & SEARCH",
+          "NO SERVER CAP",
+          "NEW ANNOUNCEMENTS",
+          "MESSAGE LIMITS",
+          "EMAIL VERIFICATION",
+          "BANNING TOOLS",
+          "BETTER SECURITY",
+          "OPTIMIZED CODE",
+          "SECURLY BLOCKING",
+          "PROFILE FIXES",
+          "TYPING INDICATOR FIX",
+          "WEBSITE TITLE FIX"
         ]
       }
     ];
@@ -145,10 +147,13 @@
           terminal.appendChild(lineElement);
           lineElement.appendChild(cursor);
 
-          for (let char of currentSection.lines[i]) {
-            cursor.insertAdjacentText('beforebegin', char);
+          const text = currentSection.lines[i];
+
+          for (let idx = 0; idx < text.length; idx += currentSection.charsPerTick) {
+            const chunk = text.slice(idx, idx + currentSection.charsPerTick);
+            cursor.insertAdjacentText('beforebegin', chunk);
             terminal.scrollTop = terminal.scrollHeight;
-            await sleep(currentSection.charSpeed);
+            await sleep(currentSection.tickDelay);
           }
 
           if (i < currentSection.lines.length - 1) {
