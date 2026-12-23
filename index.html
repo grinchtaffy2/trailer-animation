@@ -2,21 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Terminal Animation + Embedded Audio Sync</title>
+  <title>Terminal Animation - Grinchtaffy 2 Livechat</title>
   <style>
     body {
       background-color: #121212;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
       height: 100vh;
       margin: 0;
       font-family: 'Courier New', Courier, monospace;
-      color: #00ff66;
     }
 
-    /* 16:9 Terminal Window with sharp corners */
+    /* Original 16:9 Terminal Window with sharp corners */
     #terminal {
       width: 90vw;
       max-width: 960px;
@@ -65,116 +63,66 @@
     @keyframes blink {
       50% { opacity: 0; }
     }
-
-    /* Minimal control bar below the 16:9 box (easy to crop out when recording) */
-    #controls {
-      margin-top: 14px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      font-size: 14px;
-      color: #888;
-    }
-
-    button, label.file-btn {
-      background: #1e1e1e;
-      color: #00ff66;
-      border: 1px solid #009944;
-      padding: 6px 14px;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    button:hover, label.file-btn:hover {
-      background: #009944;
-      color: #121212;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
   </style>
 </head>
 <body>
 
   <div id="terminal"></div>
 
-  <div id="controls">
-    <label class="file-btn">
-      LOAD SONG (MP3/WAV)
-      <input type="file" id="audioFile" accept="audio/*">
-    </label>
-    <button id="startBtn">START AT 1:59 [SPACE]</button>
-    <span id="statusText">No audio loaded (will still run timer)</span>
-  </div>
-
-  <!-- Put your song filename in src="song.mp3" if hosting on GitHub, or use Load Song button -->
+  <!-- Upload your slowed song to GitHub named "song.mp3", or drag & drop your audio file onto the terminal -->
   <audio id="bgAudio" src="song.mp3" preload="auto"></audio>
 
   <script>
     const terminal = document.getElementById('terminal');
     const audio = document.getElementById('bgAudio');
-    const audioInput = document.getElementById('audioFile');
-    const startBtn = document.getElementById('startBtn');
-    const statusText = document.getElementById('statusText');
-
     const promptPrefix = "root@grinchtaffy:~$";
-    const SONG_START_OFFSET = 119.0; // Starts right at 1:59 (119 seconds)
+    const SONG_START = 119.0; // 1:59 in the song = 0.0s on this timeline
 
-    // Exact slowed timestamps calculated from 1:59 start -> 2:53 main drop
+    // Synced to your slowed track: 1:59 start -> 2:53 (54.0s) main beat drop with FAST 0.6s updates
     const timeline = [
-      // PART 1: Slowed Synth Buildup (Song 1:59 - 2:13.5 | Video 0:00 - 0:14.5)
+      // PART 1: Intro (Song 1:59 - 2:25 | 0:00 - 0:26)
       { start: 0.0,  clear: true,  blueBg: false, text: "IT'S BACK." },
-      { start: 4.8,  clear: false, blueBg: false, text: "REAL-TIME. UNFILTERED. LIVE." },
-      { start: 9.6,  clear: false, blueBg: false, text: "GRINCHTAFFY 2 LIVECHAT." },
+      { start: 8.5,  clear: false, blueBg: false, text: "REAL-TIME. UNFILTERED. LIVE." },
+      { start: 17.0, clear: false, blueBg: false, text: "GRINCHTAFFY 2 LIVECHAT." },
 
-      // PART 2: Slowed Riser & IRL Clips (Song 2:13.5 - 2:26 | Video 0:14.5 - 0:27) -> Blue Chroma Key
-      { start: 14.5, clear: true,  blueBg: true,  text: "18+ HOURS OF WORK." },
-      { start: 17.6, clear: false, blueBg: true,  text: "NEW HARDWARE." },
-      { start: 20.7, clear: false, blueBg: true,  text: "COMPLETE REBUILD." },
-      { start: 23.8, clear: false, blueBg: true,  text: "HERE'S WHAT WE UPGRADED." },
+      // PART 2: IRL Clips Section -> Blue Chroma Key (Song 2:25 - 2:53 | 0:26 - 0:54)
+      { start: 26.0, clear: true,  blueBg: true,  text: "18+ HOURS OF WORK." },
+      { start: 33.0, clear: false, blueBg: true,  text: "NEW HARDWARE." },
+      { start: 40.0, clear: false, blueBg: true,  text: "COMPLETE REBUILD." },
+      { start: 47.0, clear: false, blueBg: true,  text: "HERE'S WHAT WE UPGRADED." },
 
-      // PART 3A: FIRST DROP (Song 2:26 - 2:53 | Video 0:27 - 0:54)
-      { start: 27.00, clear: true,  blueBg: false, text: "1. NEW HARDWARE" },
-      { start: 30.35, clear: false, blueBg: false, text: "2. 128X MORE STORAGE & NO BANDWIDTH LIMITS" },
-      { start: 33.70, clear: false, blueBg: false, text: "3. NO MORE LAG" },
-      { start: 37.05, clear: false, blueBg: false, text: "4. ALWAYS ON & PRIVATE" },
-      { start: 40.40, clear: false, blueBg: false, text: "5. NEW LOGIN SCREEN & SETTINGS" },
-      { start: 43.75, clear: false, blueBg: false, text: "6. SERVER ORGANIZATION & SEARCH" },
-      { start: 47.10, clear: false, blueBg: false, text: "7. NO SERVER CAP" },
-      { start: 50.45, clear: false, blueBg: false, text: "8. NEW ANNOUNCEMENTS" },
-
-      // PART 3B: MAIN 2:53 BEAT DROP / SWITCHUP (Song 2:53 - 3:23 | Video 0:54 - 1:24)
-      { start: 54.00, clear: true,  blueBg: false, text: "9. MESSAGE LIMITS" },
-      { start: 57.30, clear: false, blueBg: false, text: "10. EMAIL VERIFICATION" },
-      { start: 60.60, clear: false, blueBg: false, text: "11. BANNING TOOLS" },
-      { start: 63.90, clear: false, blueBg: false, text: "12. BETTER SECURITY" },
-      { start: 67.20, clear: false, blueBg: false, text: "13. OPTIMIZED CODE" },
-      { start: 70.50, clear: false, blueBg: false, text: "14. SECURLY BLOCKING" },
-      { start: 73.80, clear: false, blueBg: false, text: "15. PROFILE FIXES" },
-      { start: 77.10, clear: false, blueBg: false, text: "16. TYPING INDICATOR FIX" },
-      { start: 80.40, clear: false, blueBg: false, text: "17. WEBSITE TITLE FIX" },
-
-      // PART 4: OUTRO CLEAR (Song 3:23 | Video 1:24)
-      { start: 84.00, clear: true,  blueBg: false, text: "" }
+      // PART 3: MAIN 2:53 BEAT DROP (54.0s) -> Fast 0.6s cascade!
+      { start: 54.0, clear: true,  blueBg: false, text: "1. NEW HARDWARE" },
+      { start: 54.6, clear: false, blueBg: false, text: "2. 128X MORE STORAGE & NO BANDWIDTH LIMITS" },
+      { start: 55.2, clear: false, blueBg: false, text: "3. NO MORE LAG" },
+      { start: 55.8, clear: false, blueBg: false, text: "4. ALWAYS ON & PRIVATE" },
+      { start: 56.4, clear: false, blueBg: false, text: "5. NEW LOGIN SCREEN & SETTINGS" },
+      { start: 57.0, clear: false, blueBg: false, text: "6. SERVER ORGANIZATION & SEARCH" },
+      { start: 57.6, clear: false, blueBg: false, text: "7. NO SERVER CAP" },
+      { start: 58.2, clear: false, blueBg: false, text: "8. NEW ANNOUNCEMENTS" },
+      { start: 58.8, clear: false, blueBg: false, text: "9. MESSAGE LIMITS" },
+      { start: 59.4, clear: false, blueBg: false, text: "10. EMAIL VERIFICATION" },
+      { start: 60.0, clear: false, blueBg: false, text: "11. BANNING TOOLS" },
+      { start: 60.6, clear: false, blueBg: false, text: "12. BETTER SECURITY" },
+      { start: 61.2, clear: false, blueBg: false, text: "13. OPTIMIZED CODE" },
+      { start: 61.8, clear: false, blueBg: false, text: "14. SECURLY BLOCKING" },
+      { start: 62.4, clear: false, blueBg: false, text: "15. PROFILE FIXES" },
+      { start: 63.0, clear: false, blueBg: false, text: "16. TYPING INDICATOR FIX" },
+      { start: 63.6, clear: false, blueBg: false, text: "17. WEBSITE TITLE FIX" }
     ];
 
     let isRunning = false;
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
     const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
-    // Handle local audio file selection
-    audioInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
+    // Allow dragging & dropping your audio file directly onto the terminal box
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
       if (file) {
         audio.src = URL.createObjectURL(file);
-        statusText.textContent = `Loaded: ${file.name}`;
-      }
-    });
-
-    audio.addEventListener('loadedmetadata', () => {
-      if (!statusText.textContent.startsWith('Loaded:')) {
-        statusText.textContent = 'Loaded: song.mp3';
+        terminal.innerHTML = `<div><span class="prefix">${promptPrefix}</span>LOADED ${file.name.toUpperCase()}. PRESS [SPACE]...<span class="cursor"></span></div>`;
       }
     });
 
@@ -184,15 +132,15 @@
       terminal.innerHTML = '';
       terminal.classList.remove('chroma-blue');
 
-      // Start audio right at 1:59 if loaded
-      const hasAudio = audio.readyState >= 1 || audio.src;
-      if (hasAudio && audio.duration >= SONG_START_OFFSET) {
-        audio.currentTime = SONG_START_OFFSET;
-        try {
+      let usingAudio = false;
+      try {
+        if (audio.readyState >= 1 || audio.src) {
+          audio.currentTime = SONG_START;
           await audio.play();
-        } catch (err) {
-          console.warn("Audio play blocked or file missing:", err);
+          usingAudio = true;
         }
+      } catch (err) {
+        usingAudio = false;
       }
 
       const cursor = document.createElement('span');
@@ -202,14 +150,13 @@
       for (let i = 0; i < timeline.length; i++) {
         const item = timeline[i];
 
-        // Lock directly to the audio clock if playing, otherwise use system timer
         while (true) {
-          const elapsed = (!audio.paused && audio.duration >= SONG_START_OFFSET)
-            ? (audio.currentTime - SONG_START_OFFSET)
+          const elapsed = (usingAudio && !audio.paused)
+            ? (audio.currentTime - SONG_START)
             : ((performance.now() - fallbackStart) / 1000);
 
           if (elapsed >= item.start) break;
-          await sleep(15);
+          await sleep(10);
         }
 
         if (item.blueBg) {
@@ -245,9 +192,7 @@
       isRunning = false;
     }
 
-    terminal.innerHTML = `<div><span class="prefix">${promptPrefix}</span>READY. LOAD SONG & PRESS [SPACE] TO RUN AT 1:59...<span class="cursor"></span></div>`;
-
-    startBtn.addEventListener('click', runTerminal);
+    terminal.innerHTML = `<div><span class="prefix">${promptPrefix}</span>READY. PRESS [SPACE] TO RUN...<span class="cursor"></span></div>`;
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space') {
